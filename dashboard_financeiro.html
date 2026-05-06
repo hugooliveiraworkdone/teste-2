@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Financeiro · Conta 45632446716</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2d3250;
+    --text: #e8eaf6;
+    --text-muted: #7986cb;
+    --green: #4caf50;
+    --green-light: #81c784;
+    --red: #ef5350;
+    --red-light: #e57373;
+    --blue: #5c6bc0;
+    --blue-light: #7986cb;
+    --yellow: #ffa726;
+    --purple: #ab47bc;
+    --teal: #26a69a;
+    --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font); min-height: 100vh; }
+  
+  header {
+    background: linear-gradient(135deg, #1a1d27 0%, #12172e 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .logo { width: 38px; height: 38px; background: linear-gradient(135deg, #5c6bc0, #9c27b0); border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  header h1 { font-size: 17px; font-weight: 600; color: var(--text); }
+  header p { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .header-badge { background: var(--surface2); border: 1px solid var(--border); border-radius: 20px;
+    padding: 5px 14px; font-size: 12px; color: var(--text-muted); }
+
+  .main { padding: 28px 32px; max-width: 1400px; margin: 0 auto; }
+  
+  /* KPI Cards */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+  .kpi-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 20px 22px; position: relative; overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+  .kpi-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+  .kpi-card.green::before { background: linear-gradient(90deg, var(--green), var(--teal)); }
+  .kpi-card.red::before { background: linear-gradient(90deg, var(--red), #ff7043); }
+  .kpi-card.blue::before { background: linear-gradient(90deg, var(--blue), var(--purple)); }
+  .kpi-card.yellow::before { background: linear-gradient(90deg, var(--yellow), #ff7043); }
+  .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 8px; }
+  .kpi-value { font-size: 26px; font-weight: 700; line-height: 1; }
+  .kpi-card.green .kpi-value { color: var(--green-light); }
+  .kpi-card.red .kpi-value { color: var(--red-light); }
+  .kpi-card.blue .kpi-value { color: var(--blue-light); }
+  .kpi-card.yellow .kpi-value { color: var(--yellow); }
+  .kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+  .kpi-icon { position: absolute; right: 18px; top: 18px; font-size: 28px; opacity: 0.15; }
+
+  /* Charts row */
+  .charts-row { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 22px; }
+  .charts-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 22px; }
+  .chart-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 22px; 
+  }
+  .chart-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .chart-subtitle { font-size: 11px; color: var(--text-muted); margin-bottom: 18px; }
+  .chart-wrap { position: relative; }
+
+  /* Filters */
+  .filters-bar { 
+    display: flex; align-items: center; gap: 12px; margin-bottom: 20px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px;
+    flex-wrap: wrap;
+  }
+  .filter-label { font-size: 12px; color: var(--text-muted); font-weight: 500; white-space: nowrap; }
+  select, input[type=text] {
+    background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+    padding: 7px 12px; border-radius: 8px; font-size: 12px; font-family: var(--font);
+    outline: none; cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  select:hover, input:hover { border-color: var(--blue); }
+  select:focus, input:focus { border-color: var(--blue-light); }
+  .search-wrap { flex: 1; min-width: 200px; }
+  .search-wrap input { width: 100%; }
+  .filter-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 20px; padding: 5px 12px; font-size: 11px; cursor: pointer;
+    transition: all 0.2s; color: var(--text-muted); white-space: nowrap;
+  }
+  .filter-chip.active { background: var(--blue); border-color: var(--blue); color: white; }
+  .filter-chip:hover { border-color: var(--blue-light); }
+
+  /* Table */
+  .table-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    overflow: hidden; margin-bottom: 22px;
+  }
+  .table-header { padding: 18px 22px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center; }
+  .table-header h3 { font-size: 13px; font-weight: 600; }
+  .table-count { font-size: 12px; color: var(--text-muted); }
+  table { width: 100%; border-collapse: collapse; }
+  thead th { 
+    padding: 11px 16px; text-align: left; font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-muted);
+    background: var(--surface2); border-bottom: 1px solid var(--border);
+    white-space: nowrap; cursor: pointer; user-select: none;
+  }
+  thead th:hover { color: var(--text); }
+  thead th.sort-asc::after { content: ' ↑'; }
+  thead th.sort-desc::after { content: ' ↓'; }
+  tbody tr { transition: background 0.1s; }
+  tbody tr:hover { background: rgba(92,107,192,0.08); }
+  tbody tr:not(:last-child) td { border-bottom: 1px solid rgba(45,50,80,0.5); }
+  tbody td { padding: 10px 16px; font-size: 13px; }
+  .td-date { color: var(--text-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .td-desc { max-width: 280px; }
+  .td-desc-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .td-valor { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+  .td-valor.pos { color: var(--green-light); }
+  .td-valor.neg { color: var(--red-light); }
+  .td-saldo { color: var(--text-muted); font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 500;
+    white-space: nowrap;
+  }
+  .badge-Recebimentos { background: rgba(76,175,80,0.15); color: #81c784; }
+  .badge-Depósitos { background: rgba(38,166,154,0.15); color: #4db6ac; }
+  .badge-Transferências_Saída { background: rgba(239,83,80,0.15); color: #ef9a9a; }
+  .badge-Pagamentos_de_Serviços { background: rgba(255,167,38,0.15); color: #ffb74d; }
+  .badge-Saúde { background: rgba(171,71,188,0.15); color: #ce93d8; }
+  .badge-Comissões_Bancárias { background: rgba(92,107,192,0.15); color: #9fa8da; }
+  .badge-Impostos { background: rgba(239,83,80,0.12); color: #ef9a9a; }
+  .badge-Serviços { background: rgba(255,167,38,0.12); color: #ffcc80; }
+  .badge-Outros_Créditos { background: rgba(38,166,154,0.1); color: #80cbc4; }
+  .badge-Outros_Débitos { background: rgba(120,120,140,0.15); color: #b0b0c0; }
+  .badge-Débitos_Diretos { background: rgba(255,112,67,0.15); color: #ffab91; }
+
+  /* Pagination */
+  .pagination { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 16px; border-top: 1px solid var(--border); }
+  .page-btn { 
+    background: var(--surface2); border: 1px solid var(--border); color: var(--text-muted);
+    padding: 6px 12px; border-radius: 6px; font-size: 12px; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .page-btn:hover { border-color: var(--blue); color: var(--text); }
+  .page-btn.active { background: var(--blue); border-color: var(--blue); color: white; }
+  .page-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .page-info { font-size: 12px; color: var(--text-muted); }
+
+  /* Monthly balance cards */
+  .month-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 22px; }
+  .month-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+  }
+  .month-name { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px;
+    color: var(--text-muted); margin-bottom: 10px; }
+  .month-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .month-row-label { font-size: 11px; color: var(--text-muted); }
+  .month-row-val { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .month-row-val.green { color: var(--green-light); }
+  .month-row-val.red { color: var(--red-light); }
+  .month-divider { height: 1px; background: var(--border); margin: 7px 0; }
+  .month-balance { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+  .month-balance-label { font-size: 11px; color: var(--text-muted); }
+  .month-balance-val { font-size: 13px; font-weight: 700; color: var(--blue-light); font-variant-numeric: tabular-nums; }
+  
+  /* Top transactions */
+  .top-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 22px; }
+  .top-item { display: flex; align-items: center; justify-content: space-between; padding: 9px 0;
+    border-bottom: 1px solid rgba(45,50,80,0.5); }
+  .top-item:last-child { border-bottom: none; }
+  .top-desc { font-size: 12px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px; }
+  .top-date { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+  .top-val { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; margin-left: 10px; }
+
+  .section-title { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 14px; }
+  
+  @media (max-width: 900px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .charts-row { grid-template-columns: 1fr; }
+    .charts-row2 { grid-template-columns: 1fr; }
+    .top-grid { grid-template-columns: 1fr; }
+    .month-cards { grid-template-columns: repeat(2,1fr); }
+    .main { padding: 16px; }
+  }
+  
+  .empty-state { text-align: center; padding: 40px; color: var(--text-muted); font-size: 14px; }
+  
+  /* Summary bar */
+  .summary-bar {
+    display: flex; gap: 16px; align-items: center; flex-wrap: wrap;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px 18px; margin-bottom: 22px; font-size: 12px;
+  }
+  .summary-item { display: flex; align-items: center; gap: 6px; }
+  .summary-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <div class="logo">💳</div>
+    <div>
+      <h1>Dashboard Financeiro</h1>
+      <p>Conta DDA · 45632446716 · Fevereiro – Junho 2023</p>
+    </div>
+  </div>
+  <span class="header-badge" id="periodBadge">161 transações</span>
+</header>
+
+<div class="main">
+
+  <!-- KPI Cards -->
+  <div class="kpi-grid">
+    <div class="kpi-card green">
+      <div class="kpi-icon">📈</div>
+      <div class="kpi-label">Total Receitas</div>
+      <div class="kpi-value" id="kpiReceitas">—</div>
+      <div class="kpi-sub" id="kpiReceitasN">— entradas</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-icon">📉</div>
+      <div class="kpi-label">Total Despesas</div>
+      <div class="kpi-value" id="kpiDespesas">—</div>
+      <div class="kpi-sub" id="kpiDespesasN">— saídas</div>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-icon">⚖️</div>
+      <div class="kpi-label">Saldo Líquido</div>
+      <div class="kpi-value" id="kpiLiquido">—</div>
+      <div class="kpi-sub">Diferença no período</div>
+    </div>
+    <div class="kpi-card yellow">
+      <div class="kpi-icon">🏦</div>
+      <div class="kpi-label">Saldo Final</div>
+      <div class="kpi-value" id="kpiFinal">—</div>
+      <div class="kpi-sub">30 Jun 2023</div>
+    </div>
+  </div>
+
+  <!-- Monthly cards -->
+  <div id="monthCards" class="month-cards"></div>
+
+  <!-- Charts row 1 -->
+  <div class="charts-row">
+    <div class="chart-card">
+      <div class="chart-title">Receitas vs Despesas por Mês</div>
+      <div class="chart-subtitle">Comparação mensal de entradas e saídas</div>
+      <div class="chart-wrap" style="height:260px">
+        <canvas id="chartMonthly"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Evolução do Saldo</div>
+      <div class="chart-subtitle">Saldo ao longo do período</div>
+      <div class="chart-wrap" style="height:260px">
+        <canvas id="chartSaldo"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts row 2 -->
+  <div class="charts-row2">
+    <div class="chart-card">
+      <div class="chart-title">Despesas por Categoria</div>
+      <div class="chart-subtitle">Distribuição das saídas</div>
+      <div class="chart-wrap" style="height:240px; display:flex; align-items:center; justify-content:center;">
+        <canvas id="chartExpCat" style="max-height:240px"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Receitas por Categoria</div>
+      <div class="chart-subtitle">Distribuição das entradas</div>
+      <div class="chart-wrap" style="height:240px; display:flex; align-items:center; justify-content:center;">
+        <canvas id="chartIncCat" style="max-height:240px"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top transactions -->
+  <div class="top-grid">
+    <div class="chart-card">
+      <div class="chart-title">🏆 Top Receitas</div>
+      <div class="chart-subtitle">Maiores entradas do período</div>
+      <div id="topIncome"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">⚠️ Top Despesas</div>
+      <div class="chart-subtitle">Maiores saídas do período</div>
+      <div id="topExpense"></div>
+    </div>
+  </div>
+
+  <!-- Table section -->
+  <div class="section-title">Todas as Transações</div>
+  
+  <div class="filters-bar">
+    <span class="filter-label">Filtrar:</span>
+    <select id="filterMes">
+      <option value="">Todos os meses</option>
+    </select>
+    <select id="filterCat">
+      <option value="">Todas as categorias</option>
+    </select>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <span class="filter-chip active" data-tipo="all" onclick="setTipoFilter('all',this)">Todos</span>
+      <span class="filter-chip" data-tipo="receita" onclick="setTipoFilter('receita',this)">✅ Receitas</span>
+      <span class="filter-chip" data-tipo="despesa" onclick="setTipoFilter('despesa',this)">❌ Despesas</span>
+    </div>
+    <div class="search-wrap">
+      <input type="text" id="searchInput" placeholder="🔍  Pesquisar descrição...">
+    </div>
+  </div>
+
+  <div class="summary-bar" id="summaryBar"></div>
+
+  <div class="table-card">
+    <div class="table-header">
+      <h3>Extrato de Movimentos</h3>
+      <span class="table-count" id="tableCount">—</span>
+    </div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th onclick="sortTable('Data')" id="th-Data">Data</th>
+            <th onclick="sortTable('Descricao')" id="th-Descricao">Descrição</th>
+            <th>Categoria</th>
+            <th onclick="sortTable('Valor')" id="th-Valor" style="text-align:right">Valor (€)</th>
+            <th style="text-align:right">Saldo (€)</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+
+</div>
+
+<script>
+const RAW = {"totals": {"receitas": 18786.06, "despesas": 17944.16, "saldo_liquido": 841.9, "saldo_final": 5306.24, "num_transacoes": 161, "periodo": "2023-03-03 a 2023-06-30"}, "records": [{"Data": "2023-03-03", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "TRF MB WAY DE  RAQUEL QUINTANEIRO", "Valor": 20.0, "Saldo": 4484.34, "Categoria": "Recebimentos"}, {"Data": "2023-03-03", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "TRF MB WAY DE BRUNA SANTOS", "Valor": 20.0, "Saldo": 4504.34, "Categoria": "Recebimentos"}, {"Data": "2023-03-03", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "COM.MAN.CONTA PACOTE FREQUENTE NEGOCIOS  022023", "Valor": -15.0, "Saldo": 4489.34, "Categoria": "Comissões Bancárias"}, {"Data": "2023-03-03", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "IMPOSTO SELO ART 17.3.4", "Valor": -0.6, "Saldo": 4488.74, "Categoria": "Impostos"}, {"Data": "2023-03-06", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "DEP  NUM/CHQS MBCP/VIS", "Valor": 1220.0, "Saldo": 4509.59, "Categoria": "Depósitos"}, {"Data": "2023-03-06", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "TRF P/ Beatriz", "Valor": -751.13, "Saldo": 3289.59, "Categoria": "Transferências Saída"}, {"Data": "2023-03-06", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "TRF P/ Ana Silva", "Valor": -25.0, "Saldo": 4200.62, "Categoria": "Transferências Saída"}, {"Data": "2023-03-06", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "TRF P/ Romac", "Valor": -159.9, "Saldo": 4040.72, "Categoria": "Transferências Saída"}, {"Data": "2023-03-06", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "TRF P/ Custodio giao", "Valor": -208.0, "Saldo": 4280.74, "Categoria": "Transferências Saída"}, {"Data": "2023-03-06", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "TRF DE Retificacao pagamento lara", "Valor": 20.7, "Saldo": 4488.74, "Categoria": "Recebimentos"}, {"Data": "2023-03-06", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "TRF MB WAY P/ *****7315", "Valor": -20.7, "Saldo": 4468.04, "Categoria": "Transferências Saída"}, {"Data": "2023-03-06", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "TRF P/ Andreia Podologista", "Valor": -55.12, "Saldo": 4225.62, "Categoria": "Saúde"}, {"Data": "2023-03-07", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "TRF MB WAY P/ *****2260", "Valor": -160.0, "Saldo": 4349.59, "Categoria": "Transferências Saída"}, {"Data": "2023-03-07", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "TRF DE Retificacao pedro", "Valor": 160.0, "Saldo": 4509.59, "Categoria": "Recebimentos"}, {"Data": "2023-03-08", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "DD PT36100842 AMBIMED GEST.AM 21345260016", "Valor": -163.27, "Saldo": 4346.32, "Categoria": "Saúde"}, {"Data": "2023-03-08", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "COMISSAO TRF MBWAY 160.00 APP MILLENNIUM", "Valor": -0.16, "Saldo": 4346.16, "Categoria": "Comissões Bancárias"}, {"Data": "2023-03-08", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "IMPOSTO DO SELO", "Valor": -0.01, "Saldo": 4346.15, "Categoria": "Impostos"}, {"Data": "2023-03-10", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "PAG.IGCP -156480609983440", "Valor": -161.8, "Saldo": 4147.35, "Categoria": "Pagamentos de Serviços"}, {"Data": "2023-03-10", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "PAG.IGCP -156290167864670", "Valor": -37.0, "Saldo": 4309.15, "Categoria": "Pagamentos de Serviços"}, {"Data": "2023-03-13", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "PAG SERV 11802/910322649 IFTHENPAY LDA", "Valor": -152.03, "Saldo": 5303.58, "Categoria": "Pagamentos de Serviços"}, {"Data": "2023-03-13", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "TRF. P/O  IEFP DELEGACAO REGIONAL DO", "Valor": 1839.48, "Saldo": 5986.83, "Categoria": "Recebimentos"}, {"Data": "2023-03-13", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "PAG SERV 21056/457952261 INSTITUTO GESTAO FINAN", "Valor": -531.22, "Saldo": 5455.61, "Categoria": "Pagamentos de Serviços"}, {"Data": "2023-03-14", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "TRF MB WAY DE CARLA MENDES", "Valor": 38.5, "Saldo": 5342.08, "Categoria": "Recebimentos"}, {"Data": "2023-03-14", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "TRF P/ DRA MAFALDA SOFIA ASSUNCAO", "Valor": -38.0, "Saldo": 5304.08, "Categoria": "Transferências Saída"}, {"Data": "2023-03-14", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "TRF P/ Celso Alves", "Valor": -294.0, "Saldo": 5010.08, "Categoria": "Transferências Saída"}, {"Data": "2023-03-15", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "TRF P/ Workview", "Valor": -202.0, "Saldo": 4808.08, "Categoria": "Transferências Saída"}, {"Data": "2023-03-15", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "DEP NUM MTM9376 SANTO TIRSO", "Valor": 850.0, "Saldo": 5658.08, "Categoria": "Depósitos"}, {"Data": "2023-03-16", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "TRF P/ Mariana", "Valor": -418.77, "Saldo": 5239.31, "Categoria": "Transferências Saída"}, {"Data": "2023-03-16", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "TRF P/ Redifogo", "Valor": -103.6, "Saldo": 5135.71, "Categoria": "Transferências Saída"}, {"Data": "2023-03-16", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "CREDITO TPA BCP  1387557 MOV N  4", "Valor": 34.81, "Saldo": 5170.52, "Categoria": "Recebimentos"}, {"Data": "2023-03-20", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "TRF P/ The tomorrow company Radinov", "Valor": -393.35, "Saldo": 4777.17, "Categoria": "Transferências Saída"}, {"Data": "2023-03-20", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "TRF P/ Jose", "Valor": -874.2, "Saldo": 3902.97, "Categoria": "Transferências Saída"}, {"Data": "2023-03-23", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "CREDITO TPA BCP  1387557 MOV N  5", "Valor": 69.61, "Saldo": 3972.58, "Categoria": "Recebimentos"}, {"Data": "2023-03-24", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "DEP NUM MTM9376 SANTO TIRSO", "Valor": 440.0, "Saldo": 4412.58, "Categoria": "Depósitos"}, {"Data": "2023-03-24", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "TRF MB WAY P/ *****9981", "Valor": -89.79, "Saldo": 4322.79, "Categoria": "Transferências Saída"}, {"Data": "2023-03-27", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "COMISSAO TRF MBWAY 89.79 APP MILLENNIUM", "Valor": -0.09, "Saldo": 4322.7, "Categoria": "Comissões Bancárias"}, {"Data": "2023-03-27", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "TRF P/ Douromed", "Valor": -217.0, "Saldo": 4105.7, "Categoria": "Saúde"}, {"Data": "2023-03-29", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "DEP NUM MTM9376 SANTO TIRSO", "Valor": 420.0, "Saldo": 4674.87, "Categoria": "Depósitos"}, {"Data": "2023-03-29", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "CREDITO TPA BCP  1387557 MOV N  6", "Valor": 149.17, "Saldo": 4254.87, "Categoria": "Recebimentos"}, {"Data": "2023-03-31", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "FACTURACAO CONTRATO S.P.A.- 002579006", "Valor": -9.23, "Saldo": 6180.45, "Categoria": "Serviços"}, {"Data": "2023-03-31", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "CREDITO TPA BCP  1387557 MOV N  7", "Valor": 34.81, "Saldo": 4709.68, "Categoria": "Recebimentos"}, {"Data": "2023-03-31", "Mes": "2023-03", "MesLabel": "Mar 2023", "Descricao": "DEP NUM MTM9375 SANTO TIRSO", "Valor": 1480.0, "Saldo": 6189.68, "Categoria": "Depósitos"}, {"Data": "2023-04-03", "Mes": "2023-04", "MesLabel": "Apr 2023", "Descricao": "TRF P/ Douromed", "Valor": -0.1, "Saldo": 6180.35, "Categoria": "Saúde"}, {"Data": "2023-04-04", "Mes": "2023-04", "MesLabel": "Apr 2023", "Descricao": "TRF MB WAY P/ *****9862", "Valor": -52.0, "Saldo": 6128.35, "Categoria": "Transferências Saída"}, {"Data": "2023-04-04", "Mes": "2023-04", "MesLabel": "Apr 2023", "Descricao": "TRF P/ Romac", "Valor": -163.59, "Saldo": 5964.76, "Categoria": "Transferências Saída"}, {"Data": "2023-04-05", "Mes": "2023-04", "MesLabel": "Apr 2023", "Descricao": "DD PT36100842 AMBIMED GEST.AM 21345260016", "Valor": -11.98, "Saldo": 5952.78, "Categoria": "Saúde"}, {"Data": "2023-04-05", "Mes": "2023-04", "MesLabel": "Apr 2023", "Descricao": "COMISSAO TRF MBWAY 52.00 APP MILLENNIUM", "Valor": -0.05, "Saldo": 5952.73, "Categoria": "Comissões Bancárias"}, {"Data": "2023-04-05", "Mes": "2023-04", "MesLabel": "Apr 2023", "Descricao": "COM.MAN.CONTA PACOTE FREQUENTE NEGOCIOS  032023", "Valor": -15.0, "Saldo": 5937.73, "Categoria": "Comissões Bancárias"}, {"Data": "2023-04-05", "Mes": "2023-04", "MesLabel": "Apr 2023", "Descricao": "IMPOSTO SELO ART 17.3.4", "Valor": -0.6, "Saldo": 5937.13, "Categoria": "Impostos"}, {"Data": "2023-04-06", "Mes": "2023-04", "MesLabel": "Apr 2023", "Descricao": "TRF P/ Andreia Podologia", "Valor": -36.75, "Saldo": 5206.92, "Categoria": "Saúde"}, {"Data": "2023-04-06", "Mes": "2023-04", "MesLabel": "Apr 2023", "Descricao": "DEP NUM MTM9376 SANTO TIRSO", "Valor": 840.0, "Saldo": 5243.67, "Categoria": "Depósitos"}, {"Data": "2023-04-06", "Mes": "2023-04", "MesLabel": "Apr 2023", "Descricao": "TRF P/ Beatriz", "Valor": -766.73, "Saldo": 5170.4, "Categoria": "Transferências Saída"}, {"Data": "2023-04-06", "Mes": "2023-04", "MesLabel": "Apr 2023", "Descricao": "TRF P/ Beatriz", "Valor": -766.73, "Saldo": 4403.67, "Categoria": "Transferências Saída"}, {"Data": "2023-04-10", "Mes": "2023-04", "MesLabel": "Apr 2023", "Descricao": "PAG SERV 21964/100791822 EUPAGO INSTITUICAO PAG", "Valor": -62.01, "Saldo": 5144.91, "Categoria": "Pagamentos de Serviços"}, {"Data": "2023-04-11", "Mes": "2023-04", "MesLabel": "Apr 2023", "Descricao": "PAG SERV 21056/466265050 INSTITUTO GESTAO FINAN", "Valor": -531.22, "Saldo": 4352.15, "Categoria": "Pagamentos de Serviços"}, {"Data": "2023-04-11", "Mes": "2023-04", "MesLabel": "Apr 2023", "Descricao": "TRF MB WAY DE  BEATRIZ FERNANDES", "Valor": 16.73, "Saldo": 5161.64, "Categoria": "Recebimentos"}, {"Data": "2023-04-11", "Mes": "2023-04", "MesLabel": "Apr 2023", "Descricao": "PAG.IGCP -156190169691519", "Valor": -37.0, "Saldo": 5124.64, "Categoria": "Pagamentos de Serviços"}, {"Data": "2023-04-11", "Mes": "2023-04", "MesLabel": "Apr 2023", "Descricao": "PAG.IGCP -156880611504138", "Valor": -241.27, "Saldo": 4883.37, "Categoria": "Pagamentos de Serviços"}, {"Data": "2023-04-11", "Mes": "2023-04", "MesLabel": "Apr 2023", "Descricao": "TRF P/ Mariana", "Valor": -304.4, "Saldo": 4047.75, "Categoria": "Transferências Saída"}, {"Data": "2023-04-12", "Mes": "2023-04", "MesLabel": "Apr 2023", "Descricao": "CREDITO TPA BCP  1387557 MOV N  9", "Valor": 59.67, "Saldo": 4107.42, "Categoria": "Recebimentos"}, {"Data": "2023-04-13", "Mes": "2023-04", "MesLabel": "Apr 2023", "Descricao": "CREDITO TPA BCP  1387557 MOV N 10", "Valor": 34.81, "Saldo": 4142.23, "Categoria": "Recebimentos"}, {"Data": "2023-04-13", "Mes": "2023-04", "MesLabel": "Apr 2023", "Descricao": "CREDITO TPA BCP  1387557 MOV N 11", "Valor": 34.81, "Saldo": 4177.04, "Categoria": "Recebimentos"}, {"Data": "2023-04-13", "Mes": "2023-04", "MesLabel": "Apr 2023", "Descricao": "PAG SERV 11249/898375702 HIPAY SAS", "Valor": -137.3, "Saldo": 4039.74, "Categoria": "Pagamentos de Serviços"}, {"Data": "2023-04-14", "Mes": "2023-04", "MesLabel": "Apr 2023", "Descricao": "TRF P/ Custodio giao", "Valor": -40.0, "Saldo": 3999.74, "Categoria": "Transferências Saída"}, {"Data": "2023-04-14", "Mes": "2023-04", "MesLabel": "Apr 2023", "Descricao": "DEP NUM MTM9376 SANTO TIRSO", "Valor": 270.0, "Saldo": 4269.74, "Categoria": "Depósitos"}, {"Data": "2023-04-17", "Mes": "2023-04", "MesLabel": "Apr 2023", "Descricao": "TRF DE RUI MIGUEL VINHAS CARNEIRO CS", "Valor": 50.0, "Saldo": 4319.74, "Categoria": "Recebimentos"}, {"Data": "2023-04-17", "Mes": "2023-04", "MesLabel": "Apr 2023", "Descricao": "TRF P/ Celso Alves", "Valor": -336.0, "Saldo": 3983.74, "Categoria": "Transferências Saída"}, {"Data": "2023-04-17", "Mes": "2023-04", "MesLabel": "Apr 2023", "Descricao": "TRF MB WAY DE  BEATRIZ FERNANDES", "Valor": 100.0, "Saldo": 4083.74, "Categoria": "Recebimentos"}, {"Data": "2023-04-18", "Mes": "2023-04", "MesLabel": "Apr 2023", "Descricao": "DEP NUM MTM9376 SANTO TIRSO", "Valor": 540.0, "Saldo": 4623.74, "Categoria": "Depósitos"}, {"Data": "2023-04-19", "Mes": "2023-04", "MesLabel": "Apr 2023", "Descricao": "TRF MB WAY DE  BEATRIZ FERNANDES", "Valor": 100.0, "Saldo": 4723.74, "Categoria": "Recebimentos"}, {"Data": "2023-04-21", "Mes": "2023-04", "MesLabel": "Apr 2023", "Descricao": "TRF MB WAY DE  BEATRIZ FERNANDES", "Valor": 100.0, "Saldo": 4823.74, "Categoria": "Recebimentos"}, {"Data": "2023-04-21", "Mes": "2023-04", "MesLabel": "Apr 2023", "Descricao": "TRF. P/O  LTI INSTITUTO TERAPEUTICO L FAT 23000", "Valor": 36.5, "Saldo": 4860.24, "Categoria": "Outros Créditos"}, {"Data": "2023-04-24", "Mes": "2023-04", "MesLabel": "Apr 2023", "Descricao": "CREDITO TPA BCP  1387557 MOV N 13", "Valor": 104.42, "Saldo": 4964.66, "Categoria": "Recebimentos"}, {"Data": "2023-04-26", "Mes": "2023-04", "MesLabel": "Apr 2023", "Descricao": "DEP NUM MTM9376 SANTO TIRSO", "Valor": 390.0, "Saldo": 5354.66, "Categoria": "Depósitos"}, {"Data": "2023-04-27", "Mes": "2023-04", "MesLabel": "Apr 2023", "Descricao": "TRF P/ Protese", "Valor": -82.68, "Saldo": 5271.98, "Categoria": "Transferências Saída"}, {"Data": "2023-04-27", "Mes": "2023-04", "MesLabel": "Apr 2023", "Descricao": "TRF P/ Protesico Lordelo", "Valor": -164.3, "Saldo": 5107.68, "Categoria": "Transferências Saída"}, {"Data": "2023-04-27", "Mes": "2023-04", "MesLabel": "Apr 2023", "Descricao": "CREDITO TPA BCP  1387557 MOV N 14", "Valor": 34.81, "Saldo": 5142.49, "Categoria": "Recebimentos"}, {"Data": "2023-04-28", "Mes": "2023-04", "MesLabel": "Apr 2023", "Descricao": "TRF MB WAY DE  BEATRIZ FERNANDES", "Valor": 450.0, "Saldo": 5592.49, "Categoria": "Recebimentos"}, {"Data": "2023-04-28", "Mes": "2023-04", "MesLabel": "Apr 2023", "Descricao": "FACTURACAO CONTRATO S.P.A.- 002579006", "Valor": -9.23, "Saldo": 5583.26, "Categoria": "Serviços"}, {"Data": "2023-05-02", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "DD PT36100842 AMBIMED GEST.AM 21345260016", "Valor": -11.98, "Saldo": 5551.28, "Categoria": "Saúde"}, {"Data": "2023-05-02", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "TRF MB WAY P/ *****8495", "Valor": -20.0, "Saldo": 5563.26, "Categoria": "Transferências Saída"}, {"Data": "2023-05-03", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "TRF MB WAY P/ *****8558", "Valor": -150.0, "Saldo": 5401.28, "Categoria": "Transferências Saída"}, {"Data": "2023-05-03", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "DEP NUM MTM9376 SANTO TIRSO", "Valor": 1360.0, "Saldo": 6761.28, "Categoria": "Depósitos"}, {"Data": "2023-05-03", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "DEP NUM MTM9376 SANTO TIRSO", "Valor": 20.0, "Saldo": 6781.28, "Categoria": "Depósitos"}, {"Data": "2023-05-04", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "IMPOSTO SELO ART 17.3.4", "Valor": -0.6, "Saldo": 5802.99, "Categoria": "Impostos"}, {"Data": "2023-05-04", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "COM.MAN.CONTA PACOTE FREQUENTE NEGOCIOS  042023", "Valor": -15.0, "Saldo": 5803.59, "Categoria": "Comissões Bancárias"}, {"Data": "2023-05-04", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "TRF P/ Beatriz Fernandes", "Valor": -789.53, "Saldo": 5818.59, "Categoria": "Transferências Saída"}, {"Data": "2023-05-04", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "TRF P/ Romac", "Valor": -163.0, "Saldo": 6608.12, "Categoria": "Transferências Saída"}, {"Data": "2023-05-04", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "IMPOSTO DO SELO", "Valor": -0.01, "Saldo": 6931.12, "Categoria": "Impostos"}, {"Data": "2023-05-04", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "COMISSAO TRF MBWAY 150.00 APP MILLENNIUM", "Valor": -0.15, "Saldo": 6931.13, "Categoria": "Comissões Bancárias"}, {"Data": "2023-05-04", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "TRF DE Retificacao diogo", "Valor": 150.0, "Saldo": 6931.28, "Categoria": "Recebimentos"}, {"Data": "2023-05-04", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "TRF P/ Pedro Cunha", "Valor": -160.0, "Saldo": 6771.12, "Categoria": "Transferências Saída"}, {"Data": "2023-05-05", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "CREDITO TPA BCP  1387557 MOV N 15", "Valor": 104.42, "Saldo": 5907.41, "Categoria": "Recebimentos"}, {"Data": "2023-05-05", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "TRF P/ Jose", "Valor": -469.48, "Saldo": 5437.93, "Categoria": "Transferências Saída"}, {"Data": "2023-05-05", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "TRF MB WAY DE DIOGO MARTINS", "Valor": 300.0, "Saldo": 5737.93, "Categoria": "Recebimentos"}, {"Data": "2023-05-05", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "TRF P/ DRA MAFALDA SOFIA ASSUNCAO", "Valor": -300.0, "Saldo": 5437.93, "Categoria": "Transferências Saída"}, {"Data": "2023-05-10", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "PAG SERV 21056/474978893 INSTITUTO GESTAO FINAN", "Valor": -531.22, "Saldo": 4529.59, "Categoria": "Pagamentos de Serviços"}, {"Data": "2023-05-10", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "PAG.IGCP -156790173167349", "Valor": -37.0, "Saldo": 5185.06, "Categoria": "Pagamentos de Serviços"}, {"Data": "2023-05-10", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "PAG.IGCP -156180613586034", "Valor": -124.25, "Saldo": 5060.81, "Categoria": "Pagamentos de Serviços"}, {"Data": "2023-05-10", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "TRF MB WAY P/ *****5906", "Valor": -73.5, "Saldo": 5364.43, "Categoria": "Transferências Saída"}, {"Data": "2023-05-10", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "PAG SERV 20961/008293236 RENTOKIL INITIAL PORTU", "Valor": -142.37, "Saldo": 5222.06, "Categoria": "Pagamentos de Serviços"}, {"Data": "2023-05-11", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "COMISSAO TRF MBWAY 73.50 APP MILLENNIUM", "Valor": -0.07, "Saldo": 4529.52, "Categoria": "Comissões Bancárias"}, {"Data": "2023-05-11", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "PAG SERV 11802/712928435 IFTHENPAY LDA", "Valor": -984.0, "Saldo": 3545.52, "Categoria": "Pagamentos de Serviços"}, {"Data": "2023-05-15", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "DEP NUM MTM9376 SANTO TIRSO", "Valor": 320.0, "Saldo": 3787.16, "Categoria": "Depósitos"}, {"Data": "2023-05-15", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "PAG SERV 21848/006163798 IQI - INST. QUALIDADE", "Valor": -61.81, "Saldo": 3483.71, "Categoria": "Pagamentos de Serviços"}, {"Data": "2023-05-15", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "TRF P/ Custodio Geao", "Valor": -60.5, "Saldo": 3423.21, "Categoria": "Transferências Saída"}, {"Data": "2023-05-15", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "CREDITO TPA BCP  1387557 MOV N 17", "Valor": 104.42, "Saldo": 3527.63, "Categoria": "Recebimentos"}, {"Data": "2023-05-15", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "TRF P/ Dentaltix", "Valor": -60.47, "Saldo": 3467.16, "Categoria": "Transferências Saída"}, {"Data": "2023-05-17", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "CREDITO TPA BCP  1387557 MOV N 19", "Valor": 129.28, "Saldo": 3916.44, "Categoria": "Recebimentos"}, {"Data": "2023-05-18", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "DEP NUM MTM9376 SANTO TIRSO", "Valor": 490.0, "Saldo": 4429.18, "Categoria": "Depósitos"}, {"Data": "2023-05-18", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "MDB 619252 EUPAGO INSTITUICAO", "Valor": -76.44, "Saldo": 3939.18, "Categoria": "Depósitos"}, {"Data": "2023-05-18", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "TRF MB WAY P/ *****1148", "Valor": -50.0, "Saldo": 3866.44, "Categoria": "Transferências Saída"}, {"Data": "2023-05-18", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "CREDITO TPA BCP  1387557 MOV N 20", "Valor": 149.18, "Saldo": 4015.62, "Categoria": "Recebimentos"}, {"Data": "2023-05-19", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "PAG.IGCP -516000007891121", "Valor": -124.5, "Saldo": 4488.61, "Categoria": "Pagamentos de Serviços"}, {"Data": "2023-05-19", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "CREDITO TPA BCP  1387557 MOV N 21", "Valor": 183.98, "Saldo": 4613.16, "Categoria": "Recebimentos"}, {"Data": "2023-05-19", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "COMISSAO TRF MBWAY 50.00 APP MILLENNIUM", "Valor": -0.05, "Saldo": 4613.11, "Categoria": "Comissões Bancárias"}, {"Data": "2023-05-22", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "TRF P/ Celso Alves", "Valor": -303.25, "Saldo": 3935.36, "Categoria": "Transferências Saída"}, {"Data": "2023-05-22", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "DEP NUM MTM9376 SANTO TIRSO", "Valor": 380.0, "Saldo": 4315.36, "Categoria": "Depósitos"}, {"Data": "2023-05-22", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "TRF P/ Mariana Soares", "Valor": -250.0, "Saldo": 4238.61, "Categoria": "Transferências Saída"}, {"Data": "2023-05-23", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "PAG.IGCP -162412413669353", "Valor": -8.05, "Saldo": 4307.31, "Categoria": "Pagamentos de Serviços"}, {"Data": "2023-05-24", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "CREDITO TPA BCP  1387557 MOV N 23", "Valor": 179.01, "Saldo": 4486.32, "Categoria": "Recebimentos"}, {"Data": "2023-05-26", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "TRF. P/O  ANDRE DANIEL DE SOUSA GONCA", "Valor": 15.0, "Saldo": 4501.32, "Categoria": "Outros Créditos"}, {"Data": "2023-05-29", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "DEP NUM MTM9376 SANTO TIRSO", "Valor": 580.0, "Saldo": 5081.32, "Categoria": "Depósitos"}, {"Data": "2023-05-31", "Mes": "2023-05", "MesLabel": "May 2023", "Descricao": "DD PT36100842 AMBIMED GEST.AM 21345260016", "Valor": -11.98, "Saldo": 5069.34, "Categoria": "Saúde"}, {"Data": "2023-06-01", "Mes": "2023-06", "MesLabel": "Jun 2023", "Descricao": "FACTURACAO CONTRATO S.P.A.- 002579006", "Valor": -9.23, "Saldo": 5060.11, "Categoria": "Serviços"}, {"Data": "2023-06-05", "Mes": "2023-06", "MesLabel": "Jun 2023", "Descricao": "IMPOSTO SELO ART 17.3.4", "Valor": -0.6, "Saldo": 4547.81, "Categoria": "Impostos"}, {"Data": "2023-06-05", "Mes": "2023-06", "MesLabel": "Jun 2023", "Descricao": "COM.MAN.CONTA PACOTE FREQUENTE NEGOCIOS  052023", "Valor": -15.0, "Saldo": 4548.41, "Categoria": "Comissões Bancárias"}, {"Data": "2023-06-05", "Mes": "2023-06", "MesLabel": "Jun 2023", "Descricao": "TRF P/ Beatriz Fernandes", "Valor": -779.13, "Saldo": 4563.41, "Categoria": "Transferências Saída"}, {"Data": "2023-06-05", "Mes": "2023-06", "MesLabel": "Jun 2023", "Descricao": "PAG SERV 21056/477612751 INSTITUTO GESTAO FINAN", "Valor": -531.22, "Saldo": 5342.54, "Categoria": "Pagamentos de Serviços"}, {"Data": "2023-06-05", "Mes": "2023-06", "MesLabel": "Jun 2023", "Descricao": "TRF P/ Romac", "Valor": -159.9, "Saldo": 5873.76, "Categoria": "Transferências Saída"}, {"Data": "2023-06-05", "Mes": "2023-06", "MesLabel": "Jun 2023", "Descricao": "PAG SERV 11937/285419548 INSTITUTO REGISTOS NOT", "Valor": -25.0, "Saldo": 6033.66, "Categoria": "Pagamentos de Serviços"}, {"Data": "2023-06-05", "Mes": "2023-06", "MesLabel": "Jun 2023", "Descricao": "PAG.IGCP -156080614878608", "Valor": -192.66, "Saldo": 6058.66, "Categoria": "Pagamentos de Serviços"}, {"Data": "2023-06-05", "Mes": "2023-06", "MesLabel": "Jun 2023", "Descricao": "PAG.IGCP -156190173639666", "Valor": -37.0, "Saldo": 6251.32, "Categoria": "Pagamentos de Serviços"}, {"Data": "2023-06-05", "Mes": "2023-06", "MesLabel": "Jun 2023", "Descricao": "CREDITO TPA BCP  1387557 MOV N 25", "Valor": 1228.21, "Saldo": 6288.32, "Categoria": "Recebimentos"}, {"Data": "2023-06-06", "Mes": "2023-06", "MesLabel": "Jun 2023", "Descricao": "TRF MB WAY P/ *****9862", "Valor": -52.0, "Saldo": 4495.81, "Categoria": "Transferências Saída"}, {"Data": "2023-06-06", "Mes": "2023-06", "MesLabel": "Jun 2023", "Descricao": "TRF DE Correcao pagamento mbway", "Valor": 52.0, "Saldo": 4547.81, "Categoria": "Recebimentos"}, {"Data": "2023-06-06", "Mes": "2023-06", "MesLabel": "Jun 2023", "Descricao": "TRF P/ Protesico", "Valor": -154.76, "Saldo": 4393.05, "Categoria": "Transferências Saída"}, {"Data": "2023-06-07", "Mes": "2023-06", "MesLabel": "Jun 2023", "Descricao": "TRF P/ Pedro cunha", "Valor": -160.0, "Saldo": 5987.42, "Categoria": "Transferências Saída"}, {"Data": "2023-06-07", "Mes": "2023-06", "MesLabel": "Jun 2023", "Descricao": "DEP NUM MTM9376 SANTO TIRSO", "Valor": 1650.0, "Saldo": 6147.42, "Categoria": "Depósitos"}, {"Data": "2023-06-07", "Mes": "2023-06", "MesLabel": "Jun 2023", "Descricao": "CREDITO TPA BCP  1387557 MOV N 26", "Valor": 104.42, "Saldo": 4497.47, "Categoria": "Recebimentos"}, {"Data": "2023-06-07", "Mes": "2023-06", "MesLabel": "Jun 2023", "Descricao": "COMISSAO TRF MBWAY 52.00 APP MILLENNIUM", "Valor": -0.05, "Saldo": 4497.42, "Categoria": "Comissões Bancárias"}, {"Data": "2023-06-12", "Mes": "2023-06", "MesLabel": "Jun 2023", "Descricao": "MDB 619252 EUPAGO INSTITUICAO", "Valor": -140.75, "Saldo": 5846.67, "Categoria": "Depósitos"}, {"Data": "2023-06-13", "Mes": "2023-06", "MesLabel": "Jun 2023", "Descricao": "DEP NUM MTM9376 SANTO TIRSO", "Valor": 140.0, "Saldo": 5986.67, "Categoria": "Depósitos"}, {"Data": "2023-06-13", "Mes": "2023-06", "MesLabel": "Jun 2023", "Descricao": "CREDITO TPA BCP  1387557 MOV N 27", "Valor": 34.81, "Saldo": 6021.48, "Categoria": "Recebimentos"}, {"Data": "2023-06-13", "Mes": "2023-06", "MesLabel": "Jun 2023", "Descricao": "TRF MB WAY P/ *****1148", "Valor": -25.0, "Saldo": 5996.48, "Categoria": "Transferências Saída"}, {"Data": "2023-06-13", "Mes": "2023-06", "MesLabel": "Jun 2023", "Descricao": "CREDITO TPA BCP  1387557 MOV N 28", "Valor": 144.2, "Saldo": 6140.68, "Categoria": "Recebimentos"}, {"Data": "2023-06-14", "Mes": "2023-06", "MesLabel": "Jun 2023", "Descricao": "TRF P/ Mariana Soares", "Valor": -529.1, "Saldo": 5571.38, "Categoria": "Transferências Saída"}, {"Data": "2023-06-14", "Mes": "2023-06", "MesLabel": "Jun 2023", "Descricao": "MDB 619252 IFTHENPAY SANTA MAR", "Valor": -40.2, "Saldo": 6100.48, "Categoria": "Depósitos"}, {"Data": "2023-06-15", "Mes": "2023-06", "MesLabel": "Jun 2023", "Descricao": "CREDITO TPA BCP  1387557 MOV N 30", "Valor": 104.42, "Saldo": 5735.47, "Categoria": "Recebimentos"}, {"Data": "2023-06-15", "Mes": "2023-06", "MesLabel": "Jun 2023", "Descricao": "CREDITO TPA BCP  1387557 MOV N 29", "Valor": 59.67, "Saldo": 5631.05, "Categoria": "Recebimentos"}, {"Data": "2023-06-16", "Mes": "2023-06", "MesLabel": "Jun 2023", "Descricao": "TRF MB WAY P/ *****5906", "Valor": -112.12, "Saldo": 5623.35, "Categoria": "Transferências Saída"}, {"Data": "2023-06-16", "Mes": "2023-06", "MesLabel": "Jun 2023", "Descricao": "COMISSAO TRF MBWAY 112.12 APP MILLENNIUM", "Valor": -0.11, "Saldo": 5623.24, "Categoria": "Comissões Bancárias"}, {"Data": "2023-06-19", "Mes": "2023-06", "MesLabel": "Jun 2023", "Descricao": "TRF P/ Celso alves", "Valor": -426.0, "Saldo": 5197.24, "Categoria": "Transferências Saída"}, {"Data": "2023-06-19", "Mes": "2023-06", "MesLabel": "Jun 2023", "Descricao": "TRF DE RUI MIGUEL VINHAS CARNEIRO CS", "Valor": 100.0, "Saldo": 5297.24, "Categoria": "Recebimentos"}, {"Data": "2023-06-20", "Mes": "2023-06", "MesLabel": "Jun 2023", "Descricao": "DEP NUM MTM9376 SANTO TIRSO", "Valor": 600.0, "Saldo": 5897.24, "Categoria": "Depósitos"}, {"Data": "2023-06-22", "Mes": "2023-06", "MesLabel": "Jun 2023", "Descricao": "CREDITO TPA BCP  1387557 MOV N 31", "Valor": 69.62, "Saldo": 5966.86, "Categoria": "Recebimentos"}, {"Data": "2023-06-23", "Mes": "2023-06", "MesLabel": "Jun 2023", "Descricao": "CREDITO TPA BCP  1387557 MOV N 32", "Valor": 74.59, "Saldo": 6041.45, "Categoria": "Recebimentos"}, {"Data": "2023-06-27", "Mes": "2023-06", "MesLabel": "Jun 2023", "Descricao": "TRF P/ Espaco ceramico", "Valor": -636.0, "Saldo": 5405.45, "Categoria": "Transferências Saída"}, {"Data": "2023-06-27", "Mes": "2023-06", "MesLabel": "Jun 2023", "Descricao": "TRF P/ Custodio geao", "Valor": -78.0, "Saldo": 5327.45, "Categoria": "Transferências Saída"}, {"Data": "2023-06-30", "Mes": "2023-06", "MesLabel": "Jun 2023", "Descricao": "DD PT36100842 AMBIMED GEST.AM 21345260016", "Valor": -11.98, "Saldo": 5315.47, "Categoria": "Saúde"}, {"Data": "2023-06-30", "Mes": "2023-06", "MesLabel": "Jun 2023", "Descricao": "FACTURACAO CONTRATO S.P.A.- 002579006", "Valor": -9.23, "Saldo": 5306.24, "Categoria": "Serviços"}], "monthly": [{"Mes": "2023-03", "MesLabel": "Mar 2023", "receitas": 6797.08, "despesas": 5080.97, "saldo": 6189.68}, {"Mes": "2023-04", "MesLabel": "Apr 2023", "receitas": 3161.75, "despesas": 3758.94, "saldo": 5583.26}, {"Mes": "2023-05", "MesLabel": "May 2023", "receitas": 4465.29, "despesas": 4979.21, "saldo": 5069.34}, {"Mes": "2023-06", "MesLabel": "Jun 2023", "receitas": 4361.94, "despesas": 4125.04, "saldo": 5306.24}], "cat_expenses": [{"categoria": "Transferências Saída", "total": 12376.61}, {"categoria": "Pagamentos de Serviços", "total": 4689.93}, {"categoria": "Saúde", "total": 520.16}, {"categoria": "Depósitos", "total": 257.39}, {"categoria": "Comissões Bancárias", "total": 60.73}, {"categoria": "Serviços", "total": 36.92}, {"categoria": "Impostos", "total": 2.42}], "cat_income": [{"categoria": "Depósitos", "total": 11990.0}, {"categoria": "Recebimentos", "total": 6744.56}, {"categoria": "Outros Créditos", "total": 51.5}], "saldo_evolution": [{"data": "2023-03-03", "saldo": 4484.34}, {"data": "2023-03-03", "saldo": 4504.34}, {"data": "2023-03-03", "saldo": 4489.34}, {"data": "2023-03-03", "saldo": 4488.74}, {"data": "2023-03-06", "saldo": 4509.59}, {"data": "2023-03-06", "saldo": 3289.59}, {"data": "2023-03-06", "saldo": 4200.62}, {"data": "2023-03-06", "saldo": 4040.72}, {"data": "2023-03-06", "saldo": 4280.74}, {"data": "2023-03-06", "saldo": 4488.74}, {"data": "2023-03-06", "saldo": 4468.04}, {"data": "2023-03-06", "saldo": 4225.62}, {"data": "2023-03-07", "saldo": 4349.59}, {"data": "2023-03-07", "saldo": 4509.59}, {"data": "2023-03-08", "saldo": 4346.32}, {"data": "2023-03-08", "saldo": 4346.16}, {"data": "2023-03-08", "saldo": 4346.15}, {"data": "2023-03-10", "saldo": 4147.35}, {"data": "2023-03-10", "saldo": 4309.15}, {"data": "2023-03-13", "saldo": 5303.58}, {"data": "2023-03-13", "saldo": 5986.83}, {"data": "2023-03-13", "saldo": 5455.61}, {"data": "2023-03-14", "saldo": 5342.08}, {"data": "2023-03-14", "saldo": 5304.08}, {"data": "2023-03-14", "saldo": 5010.08}, {"data": "2023-03-15", "saldo": 4808.08}, {"data": "2023-03-15", "saldo": 5658.08}, {"data": "2023-03-16", "saldo": 5239.31}, {"data": "2023-03-16", "saldo": 5135.71}, {"data": "2023-03-16", "saldo": 5170.52}, {"data": "2023-03-20", "saldo": 4777.17}, {"data": "2023-03-20", "saldo": 3902.97}, {"data": "2023-03-23", "saldo": 3972.58}, {"data": "2023-03-24", "saldo": 4412.58}, {"data": "2023-03-24", "saldo": 4322.79}, {"data": "2023-03-27", "saldo": 4322.7}, {"data": "2023-03-27", "saldo": 4105.7}, {"data": "2023-03-29", "saldo": 4674.87}, {"data": "2023-03-29", "saldo": 4254.87}, {"data": "2023-03-31", "saldo": 6180.45}, {"data": "2023-03-31", "saldo": 4709.68}, {"data": "2023-03-31", "saldo": 6189.68}, {"data": "2023-04-03", "saldo": 6180.35}, {"data": "2023-04-04", "saldo": 6128.35}, {"data": "2023-04-04", "saldo": 5964.76}, {"data": "2023-04-05", "saldo": 5952.78}, {"data": "2023-04-05", "saldo": 5952.73}, {"data": "2023-04-05", "saldo": 5937.73}, {"data": "2023-04-05", "saldo": 5937.13}, {"data": "2023-04-06", "saldo": 5206.92}, {"data": "2023-04-06", "saldo": 5243.67}, {"data": "2023-04-06", "saldo": 5170.4}, {"data": "2023-04-06", "saldo": 4403.67}, {"data": "2023-04-10", "saldo": 5144.91}, {"data": "2023-04-11", "saldo": 4352.15}, {"data": "2023-04-11", "saldo": 5161.64}, {"data": "2023-04-11", "saldo": 5124.64}, {"data": "2023-04-11", "saldo": 4883.37}, {"data": "2023-04-11", "saldo": 4047.75}, {"data": "2023-04-12", "saldo": 4107.42}, {"data": "2023-04-13", "saldo": 4142.23}, {"data": "2023-04-13", "saldo": 4177.04}, {"data": "2023-04-13", "saldo": 4039.74}, {"data": "2023-04-14", "saldo": 3999.74}, {"data": "2023-04-14", "saldo": 4269.74}, {"data": "2023-04-17", "saldo": 4319.74}, {"data": "2023-04-17", "saldo": 3983.74}, {"data": "2023-04-17", "saldo": 4083.74}, {"data": "2023-04-18", "saldo": 4623.74}, {"data": "2023-04-19", "saldo": 4723.74}, {"data": "2023-04-21", "saldo": 4823.74}, {"data": "2023-04-21", "saldo": 4860.24}, {"data": "2023-04-24", "saldo": 4964.66}, {"data": "2023-04-26", "saldo": 5354.66}, {"data": "2023-04-27", "saldo": 5271.98}, {"data": "2023-04-27", "saldo": 5107.68}, {"data": "2023-04-27", "saldo": 5142.49}, {"data": "2023-04-28", "saldo": 5592.49}, {"data": "2023-04-28", "saldo": 5583.26}, {"data": "2023-05-02", "saldo": 5551.28}, {"data": "2023-05-02", "saldo": 5563.26}, {"data": "2023-05-03", "saldo": 5401.28}, {"data": "2023-05-03", "saldo": 6761.28}, {"data": "2023-05-03", "saldo": 6781.28}, {"data": "2023-05-04", "saldo": 5802.99}, {"data": "2023-05-04", "saldo": 5803.59}, {"data": "2023-05-04", "saldo": 5818.59}, {"data": "2023-05-04", "saldo": 6608.12}, {"data": "2023-05-04", "saldo": 6931.12}, {"data": "2023-05-04", "saldo": 6931.13}, {"data": "2023-05-04", "saldo": 6931.28}, {"data": "2023-05-04", "saldo": 6771.12}, {"data": "2023-05-05", "saldo": 5907.41}, {"data": "2023-05-05", "saldo": 5437.93}, {"data": "2023-05-05", "saldo": 5737.93}, {"data": "2023-05-05", "saldo": 5437.93}, {"data": "2023-05-10", "saldo": 4529.59}, {"data": "2023-05-10", "saldo": 5185.06}, {"data": "2023-05-10", "saldo": 5060.81}, {"data": "2023-05-10", "saldo": 5364.43}, {"data": "2023-05-10", "saldo": 5222.06}, {"data": "2023-05-11", "saldo": 4529.52}, {"data": "2023-05-11", "saldo": 3545.52}, {"data": "2023-05-15", "saldo": 3787.16}, {"data": "2023-05-15", "saldo": 3483.71}, {"data": "2023-05-15", "saldo": 3423.21}, {"data": "2023-05-15", "saldo": 3527.63}, {"data": "2023-05-15", "saldo": 3467.16}, {"data": "2023-05-17", "saldo": 3916.44}, {"data": "2023-05-18", "saldo": 4429.18}, {"data": "2023-05-18", "saldo": 3939.18}, {"data": "2023-05-18", "saldo": 3866.44}, {"data": "2023-05-18", "saldo": 4015.62}, {"data": "2023-05-19", "saldo": 4488.61}, {"data": "2023-05-19", "saldo": 4613.16}, {"data": "2023-05-19", "saldo": 4613.11}, {"data": "2023-05-22", "saldo": 3935.36}, {"data": "2023-05-22", "saldo": 4315.36}, {"data": "2023-05-22", "saldo": 4238.61}, {"data": "2023-05-23", "saldo": 4307.31}, {"data": "2023-05-24", "saldo": 4486.32}, {"data": "2023-05-26", "saldo": 4501.32}, {"data": "2023-05-29", "saldo": 5081.32}, {"data": "2023-05-31", "saldo": 5069.34}, {"data": "2023-06-01", "saldo": 5060.11}, {"data": "2023-06-05", "saldo": 4547.81}, {"data": "2023-06-05", "saldo": 4548.41}, {"data": "2023-06-05", "saldo": 4563.41}, {"data": "2023-06-05", "saldo": 5342.54}, {"data": "2023-06-05", "saldo": 5873.76}, {"data": "2023-06-05", "saldo": 6033.66}, {"data": "2023-06-05", "saldo": 6058.66}, {"data": "2023-06-05", "saldo": 6251.32}, {"data": "2023-06-05", "saldo": 6288.32}, {"data": "2023-06-06", "saldo": 4495.81}, {"data": "2023-06-06", "saldo": 4547.81}, {"data": "2023-06-06", "saldo": 4393.05}, {"data": "2023-06-07", "saldo": 5987.42}, {"data": "2023-06-07", "saldo": 6147.42}, {"data": "2023-06-07", "saldo": 4497.47}, {"data": "2023-06-07", "saldo": 4497.42}, {"data": "2023-06-12", "saldo": 5846.67}, {"data": "2023-06-13", "saldo": 5986.67}, {"data": "2023-06-13", "saldo": 6021.48}, {"data": "2023-06-13", "saldo": 5996.48}, {"data": "2023-06-13", "saldo": 6140.68}, {"data": "2023-06-14", "saldo": 5571.38}, {"data": "2023-06-14", "saldo": 6100.48}, {"data": "2023-06-15", "saldo": 5735.47}, {"data": "2023-06-15", "saldo": 5631.05}, {"data": "2023-06-16", "saldo": 5623.35}, {"data": "2023-06-16", "saldo": 5623.24}, {"data": "2023-06-19", "saldo": 5197.24}, {"data": "2023-06-19", "saldo": 5297.24}, {"data": "2023-06-20", "saldo": 5897.24}, {"data": "2023-06-22", "saldo": 5966.86}, {"data": "2023-06-23", "saldo": 6041.45}, {"data": "2023-06-27", "saldo": 5405.45}, {"data": "2023-06-27", "saldo": 5327.45}, {"data": "2023-06-30", "saldo": 5315.47}, {"data": "2023-06-30", "saldo": 5306.24}]};
+
+const fmt = v => new Intl.NumberFormat('pt-PT', {minimumFractionDigits:2, maximumFractionDigits:2}).format(v);
+const fmtEur = v => (v >= 0 ? '+' : '') + fmt(v) + ' €';
+const fmtEurAbs = v => fmt(v) + ' €';
+
+// Badge CSS key
+const badgeKey = cat => cat.replace(/[^a-zA-Z0-9]/g, '_');
+
+// Fill KPIs
+const t = RAW.totals;
+document.getElementById('kpiReceitas').textContent = fmt(t.receitas) + ' €';
+document.getElementById('kpiDespesas').textContent = fmt(t.despesas) + ' €';
+document.getElementById('kpiLiquido').textContent = (t.saldo_liquido >= 0 ? '+' : '') + fmt(t.saldo_liquido) + ' €';
+document.getElementById('kpiFinal').textContent = fmt(t.saldo_final) + ' €';
+document.getElementById('periodBadge').textContent = t.num_transacoes + ' transações';
+
+const incomeRecs = RAW.records.filter(r => r.Valor > 0);
+const expRecs = RAW.records.filter(r => r.Valor < 0);
+document.getElementById('kpiReceitasN').textContent = incomeRecs.length + ' entradas';
+document.getElementById('kpiDespesasN').textContent = expRecs.length + ' saídas';
+
+// Monthly cards
+const monthCardsEl = document.getElementById('monthCards');
+const monthNames = { '2023-03': 'Março', '2023-04': 'Abril', '2023-05': 'Maio', '2023-06': 'Junho' };
+RAW.monthly.forEach(m => {
+  const net = (m.receitas - m.despesas).toFixed(2);
+  monthCardsEl.innerHTML += `
+    <div class="month-card">
+      <div class="month-name">${monthNames[m.Mes] || m.MesLabel}</div>
+      <div class="month-row">
+        <span class="month-row-label">Receitas</span>
+        <span class="month-row-val green">+${fmt(m.receitas)} €</span>
+      </div>
+      <div class="month-row">
+        <span class="month-row-label">Despesas</span>
+        <span class="month-row-val red">-${fmt(m.despesas)} €</span>
+      </div>
+      <div class="month-divider"></div>
+      <div class="month-balance">
+        <span class="month-balance-label">Saldo Final</span>
+        <span class="month-balance-val">${fmt(m.saldo)} €</span>
+      </div>
+    </div>`;
+});
+
+// Chart defaults
+Chart.defaults.color = '#7986cb';
+Chart.defaults.borderColor = '#2d3250';
+Chart.defaults.font.family = 'Segoe UI, system-ui, sans-serif';
+
+// Chart 1: Monthly bar
+const monthlyCtx = document.getElementById('chartMonthly').getContext('2d');
+new Chart(monthlyCtx, {
+  type: 'bar',
+  data: {
+    labels: RAW.monthly.map(m => monthNames[m.Mes] || m.MesLabel),
+    datasets: [
+      { label: 'Receitas', data: RAW.monthly.map(m => m.receitas),
+        backgroundColor: 'rgba(76,175,80,0.7)', borderColor: '#4caf50', borderWidth: 1, borderRadius: 5 },
+      { label: 'Despesas', data: RAW.monthly.map(m => m.despesas),
+        backgroundColor: 'rgba(239,83,80,0.7)', borderColor: '#ef5350', borderWidth: 1, borderRadius: 5 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { labels: { font: { size: 12 }, padding: 16 } }, tooltip: {
+      callbacks: { label: ctx => ' ' + ctx.dataset.label + ': ' + fmt(ctx.parsed.y) + ' €' }
+    }},
+    scales: {
+      x: { grid: { color: 'rgba(45,50,80,0.5)' } },
+      y: { grid: { color: 'rgba(45,50,80,0.5)' },
+        ticks: { callback: v => fmt(v) + ' €' } }
+    }
+  }
+});
+
+// Chart 2: Saldo line
+const saldoCtx = document.getElementById('chartSaldo').getContext('2d');
+const saldoDates = RAW.saldo_evolution.map(s => s.data.substring(5));
+const saldoVals = RAW.saldo_evolution.map(s => s.saldo);
+new Chart(saldoCtx, {
+  type: 'line',
+  data: {
+    labels: saldoDates,
+    datasets: [{
+      label: 'Saldo', data: saldoVals,
+      borderColor: '#5c6bc0', backgroundColor: 'rgba(92,107,192,0.1)',
+      fill: true, tension: 0.3, pointRadius: 0, borderWidth: 2
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: {
+      callbacks: { label: ctx => ' Saldo: ' + fmt(ctx.parsed.y) + ' €' }
+    }},
+    scales: {
+      x: { grid: { color: 'rgba(45,50,80,0.5)' }, ticks: { maxTicksLimit: 8, font: { size: 10 } } },
+      y: { grid: { color: 'rgba(45,50,80,0.5)' }, ticks: { callback: v => fmt(v) } }
+    }
+  }
+});
+
+// Chart 3: Expense categories donut
+const expCatColors = ['#ef5350','#ffa726','#ab47bc','#5c6bc0','#26a69a','#42a5f5','#ec407a'];
+const expCatCtx = document.getElementById('chartExpCat').getContext('2d');
+new Chart(expCatCtx, {
+  type: 'doughnut',
+  data: {
+    labels: RAW.cat_expenses.map(c => c.categoria),
+    datasets: [{ data: RAW.cat_expenses.map(c => c.total),
+      backgroundColor: expCatColors, borderColor: '#1a1d27', borderWidth: 2,
+      hoverOffset: 8 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: true,
+    plugins: {
+      legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 10, boxWidth: 12 } },
+      tooltip: { callbacks: { label: ctx => ' ' + ctx.label + ': ' + fmt(ctx.parsed) + ' €' } }
+    }
+  }
+});
+
+// Chart 4: Income categories donut
+const incCatColors = ['#4caf50','#26a69a','#42a5f5','#ffa726'];
+const incCatCtx = document.getElementById('chartIncCat').getContext('2d');
+new Chart(incCatCtx, {
+  type: 'doughnut',
+  data: {
+    labels: RAW.cat_income.map(c => c.categoria),
+    datasets: [{ data: RAW.cat_income.map(c => c.total),
+      backgroundColor: incCatColors, borderColor: '#1a1d27', borderWidth: 2,
+      hoverOffset: 8 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: true,
+    plugins: {
+      legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 10, boxWidth: 12 } },
+      tooltip: { callbacks: { label: ctx => ' ' + ctx.label + ': ' + fmt(ctx.parsed) + ' €' } }
+    }
+  }
+});
+
+// Top transactions
+const top10Inc = [...RAW.records].filter(r=>r.Valor>0).sort((a,b)=>b.Valor-a.Valor).slice(0,7);
+const top10Exp = [...RAW.records].filter(r=>r.Valor<0).sort((a,b)=>a.Valor-b.Valor).slice(0,7);
+function renderTop(el, items, isIncome) {
+  el.innerHTML = items.map(r => `
+    <div class="top-item">
+      <div>
+        <div class="top-desc">${r.Descricao}</div>
+        <div class="top-date">${r.Data}</div>
+      </div>
+      <div class="top-val ${isIncome ? 'td-valor pos' : 'td-valor neg'}">${isIncome ? '+' : ''}${fmt(r.Valor)} €</div>
+    </div>`).join('');
+}
+renderTop(document.getElementById('topIncome'), top10Inc, true);
+renderTop(document.getElementById('topExpense'), top10Exp, false);
+
+// Table logic
+let filtered = [...RAW.records];
+let currentPage = 1;
+const pageSize = 20;
+let sortCol = 'Data';
+let sortDir = -1;
+let tipoFilter = 'all';
+
+// Populate filter selects
+const months = [...new Set(RAW.records.map(r => r.Mes))].sort();
+const mesSelect = document.getElementById('filterMes');
+months.forEach(m => {
+  const opt = document.createElement('option');
+  opt.value = m;
+  opt.textContent = monthNames[m] || m;
+  mesSelect.appendChild(opt);
+});
+const cats = [...new Set(RAW.records.map(r => r.Categoria))].sort();
+const catSelect = document.getElementById('filterCat');
+cats.forEach(c => {
+  const opt = document.createElement('option');
+  opt.value = c; opt.textContent = c;
+  catSelect.appendChild(opt);
+});
+
+mesSelect.addEventListener('change', applyFilters);
+catSelect.addEventListener('change', applyFilters);
+document.getElementById('searchInput').addEventListener('input', applyFilters);
+
+function setTipoFilter(tipo, el) {
+  tipoFilter = tipo;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  applyFilters();
+}
+
+function applyFilters() {
+  const mes = mesSelect.value;
+  const cat = catSelect.value;
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  filtered = RAW.records.filter(r => {
+    if (mes && r.Mes !== mes) return false;
+    if (cat && r.Categoria !== cat) return false;
+    if (tipoFilter === 'receita' && r.Valor <= 0) return false;
+    if (tipoFilter === 'despesa' && r.Valor >= 0) return false;
+    if (q && !r.Descricao.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  sortFiltered();
+  currentPage = 1;
+  renderTable();
+  updateSummary();
+}
+
+function sortFiltered() {
+  filtered.sort((a,b) => {
+    let va = a[sortCol], vb = b[sortCol];
+    if (sortCol === 'Data') { va = a.Data; vb = b.Data; }
+    if (va < vb) return sortDir;
+    if (va > vb) return -sortDir;
+    return 0;
+  });
+}
+
+function sortTable(col) {
+  document.querySelectorAll('thead th').forEach(th => th.className = '');
+  if (sortCol === col) sortDir *= -1;
+  else { sortCol = col; sortDir = -1; }
+  const th = document.getElementById('th-' + col);
+  if (th) th.className = sortDir === 1 ? 'sort-asc' : 'sort-desc';
+  sortFiltered();
+  renderTable();
+}
+
+function renderTable() {
+  const body = document.getElementById('tableBody');
+  const total = filtered.length;
+  const start = (currentPage - 1) * pageSize;
+  const page = filtered.slice(start, start + pageSize);
+  
+  document.getElementById('tableCount').textContent = total + ' registos';
+  
+  if (page.length === 0) {
+    body.innerHTML = '<tr><td colspan="5" class="empty-state">Nenhuma transação encontrada</td></tr>';
+  } else {
+    body.innerHTML = page.map(r => {
+      const bk = badgeKey(r.Categoria);
+      return `<tr>
+        <td class="td-date">${r.Data}</td>
+        <td class="td-desc"><div class="td-desc-text" title="${r.Descricao}">${r.Descricao}</div></td>
+        <td><span class="badge badge-${bk}">${r.Categoria}</span></td>
+        <td class="td-valor ${r.Valor >= 0 ? 'pos' : 'neg'}">${r.Valor >= 0 ? '+' : ''}${fmt(r.Valor)} €</td>
+        <td class="td-saldo">${fmt(r.Saldo)} €</td>
+      </tr>`;
+    }).join('');
+  }
+  renderPagination(total);
+}
+
+function renderPagination(total) {
+  const pages = Math.ceil(total / pageSize);
+  const p = document.getElementById('pagination');
+  if (pages <= 1) { p.innerHTML = ''; return; }
+  
+  let html = `<button class="page-btn" onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled':''}>‹ Ant</button>`;
+  const range = [];
+  for (let i = 1; i <= pages; i++) {
+    if (i === 1 || i === pages || (i >= currentPage-1 && i <= currentPage+1)) range.push(i);
+    else if (range[range.length-1] !== '…') range.push('…');
+  }
+  range.forEach(i => {
+    if (i === '…') html += `<span class="page-info">…</span>`;
+    else html += `<button class="page-btn ${i===currentPage?'active':''}" onclick="goPage(${i})">${i}</button>`;
+  });
+  html += `<button class="page-btn" onclick="goPage(${currentPage+1})" ${currentPage===pages?'disabled':''}>Próx ›</button>`;
+  p.innerHTML = html;
+}
+
+function goPage(n) {
+  const pages = Math.ceil(filtered.length / pageSize);
+  if (n < 1 || n > pages) return;
+  currentPage = n;
+  renderTable();
+}
+
+function updateSummary() {
+  const rec = filtered.filter(r=>r.Valor>0).reduce((s,r)=>s+r.Valor,0);
+  const dep = filtered.filter(r=>r.Valor<0).reduce((s,r)=>s+r.Valor,0);
+  const net = rec + dep;
+  const bar = document.getElementById('summaryBar');
+  bar.innerHTML = `
+    <div class="summary-item"><span class="summary-dot" style="background:var(--green)"></span>
+      <span style="color:var(--text-muted)">Receitas filtradas:</span>
+      <strong style="color:var(--green-light)">&nbsp;+${fmt(rec)} €</strong></div>
+    <div class="summary-item"><span class="summary-dot" style="background:var(--red)"></span>
+      <span style="color:var(--text-muted)">Despesas filtradas:</span>
+      <strong style="color:var(--red-light)">&nbsp;-${fmt(Math.abs(dep))} €</strong></div>
+    <div class="summary-item"><span class="summary-dot" style="background:var(--blue)"></span>
+      <span style="color:var(--text-muted)">Saldo líquido:</span>
+      <strong style="color:${net>=0?'var(--green-light)':'var(--red-light)'}">&nbsp;${net>=0?'+':''}${fmt(net)} €</strong></div>
+    <span style="color:var(--text-muted);margin-left:auto">${filtered.length} transações</span>`;
+}
+
+// Init
+applyFilters();
+</script>
+</body>
+</html>
